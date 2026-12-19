@@ -10,11 +10,13 @@
 
 ## 报告预览
 
-[打开完整 HTML 场景报告](examples/user-research-report.html)
+对比两期负向评论占比，沿着 D8 的峰值查看问题分布和玩家原话。评论样本只代表发声者。日常研究脚本仍输出 Markdown、JSON 和 XLSX。
 
-![渠道用户研究报告场景模板](docs/images/user-research-report.png)
+[下载交互报告（HTML）](https://raw.githubusercontent.com/Destiny-cyy/channel-user-research/main/examples/user-research-report.html) · [查看源文件](examples/user-research-report.html)
 
-HTML 将现有 Markdown 示例映射为可视化页面，不改变 Skill 当前的 Markdown、JSON 和 XLSX 输出契约。页面中的评论主题和指标均为虚构数据。
+将 HTML 保存到本地，用浏览器打开即可切换指标、查看每日明细。报告使用模拟数据，可离线查看。
+
+![渠道口碑与评论主题，14 天趋势与分组对照](docs/images/user-research-report.png)
 
 <!-- TOC -->
 - [1. 用途](#1-用途)
@@ -41,7 +43,7 @@ HTML 将现有 Markdown 示例映射为可视化页面，不改变 Skill 当前�
 
 渠道数据通常分散在预约数、评分和评论中。这个 Skill 用固定流程完成采集、清洗、聚类、交叉分析和报告生成，并要求每条结论能够回溯到对应评论原文。
 
-它把**手游渠道数值指标（预约数 / 评分 / 量级）的日常采集**里那套「精度不够就不硬算、算不出来就明说」的诚实规矩沉淀下来，再补上这类采集工作通常没有的评论分析、主题聚类、用户分层和运营建议。
+将预约量、渠道评分与玩家评论按日期归集。先核对采集精度，再比较不同主题和人群的反馈。变化小于数据源的最小刻度时，报告标为“—”。
 
 它有三项主要设计：
 
@@ -75,7 +77,7 @@ HTML 将现有 Markdown 示例映射为可视化页面，不改变 Skill 当前�
 |---|---|
 | 给「全体玩家真实比例」 | 评论是自选样本，占比只代表**评论语料内部结构**，外推就是造假 |
 | 实时舆情监控 / 自动发帖改状态 | 只读，绝不点会改变对方系统的按钮 |
-| 登录他人账号、绕验证码 / 加密 / 风控、破解签名、代理轮换规避封禁 | 踩红线，整轮立即停止 |
+| 登录他人账号、绕验证码 / 加密 / 风控、破解签名、代理轮换规避封禁 | 超出数据授权范围，立即停止采集 |
 | 抓包解密、逆向 App、要后台权限导别人数据 | 同上 |
 | 口径估算 / 趋势插值 / 乘系数 / 5 分制与 10 分制合并算均分 | 精度不够就不硬算 |
 | 写「因为」「导致」 | 只记录「同期出现」，不判断因果 |
@@ -104,7 +106,7 @@ cd channel-user-research/scripts
 python run_pipeline.py --workspace ../../demo_output
 ```
 
-（`../../demo_output` 是解压目录**旁边**的一个空文件夹，产物全写在那里，**不会改动技能包内任何文件**；这个文件夹可以随时删掉重来。命令里没有任何写死的路径，换台机器照抄即可。）
+示例结果写入与解压目录同级的 `demo_output` 文件夹，技能包内的文件保持原样。
 
 ### 第 3 步：看屏幕上的验收结果
 
@@ -178,7 +180,7 @@ flowchart TB
         P5["E 报告<br/>ur_report"]
         P6["F 验收<br/>ur_verify"]
     end
-    subgraph CORE["③ 唯一底座（不许各算一套）"]
+    subgraph CORE["③ 共用指标计算"]
         C1["ur_core.py<br/>字段契约 / 精度 / 原子写 / 审计"]
         C2["ur_fetch.py<br/>只读护栏"]
         C3["ur_adapters.py<br/>插件注册"]
@@ -239,7 +241,7 @@ channel-user-research/
 │   ├── analysis-playbook.md      ← 三层分层、五套交叉矩阵、机会点公式
 │   ├── anti-hallucination.md     ← 防臆测 10 护栏、grounding check、人工确认 gate
 │   ├── channel-adapters.md       ← 配置字段表、加渠道 5 步、适配器契约
-│   └── env-and-risks.md          ← Windows 坑、依赖说明、残余风险
+│   └── env-and-risks.md          ← Windows 环境问题、依赖说明、残余风险
 │
 ├── assets/                       ← 空模板（占位符，交付前替换）
 │   ├── report_template.md        ← 三段式报告模板
@@ -249,7 +251,7 @@ channel-user-research/
 └── examples/                     ← 可直接照抄的样例
     ├── channels.example.yaml     ← 【加渠道唯一要改的那份】
     ├── project.example.yaml      ← 项目参数（游戏代号、时间窗、权重）
-    ├── fixtures/                 ← 脱敏虚构练习数据（离线闭环就靠它）
+    ├── fixtures/                 ← 离线演示数据
     │   ├── generate_fixtures.py  ← 生成脚本，random.seed(20261112) 可复现
     │   ├── metrics_sample.csv    ← 24 行数值
     │   ├── reviews_sample.jsonl  ← 72 条评论
@@ -376,9 +378,9 @@ flowchart LR
 | 字段 | 说明 |
 |---|---|
 | `record_id` / `record_type` | 这行的唯一编号 / 是数字还是评论 |
-| `game_key` | 游戏代号，**不写死具体游戏名**——这是能迁移到别的项目的关键 |
+| `game_key` | 游戏代号，换项目时在配置中更新 |
 | `channel_key` / `channel_name` | 渠道代号 / 展示名 |
-| `day` / `captured_at` | 业务日期 / **真实采集时刻**（补录必须标真实时刻，不许假装当场采到） |
+| `day` / `captured_at` | 业务日期 / **真实采集时刻**（补录时保留实际采集时间） |
 | `source` / `source_url` / `snapshot_path` | 从哪来 / 公开地址 / 原始副本路径（证据链） |
 | `status` | `ok` / `failed` / `skipped`，失败和跳过都要带理由 |
 | `precision` | **最小可分辨单位**（数值量纲，见第 9 章） |
@@ -457,7 +459,7 @@ flowchart LR
 | `10000` | 万级整数（±5000） | 否，只看量级 |
 | `0.1` | 评分一位小数 | 能 |
 
-**铁律**：`abs(变化量) < precision` → 变化写「—」，**绝不写 0**。由 `build_rows()` 统一执行，任何下游出口都不许自己算。
+当 `abs(变化量) < precision` 时，`build_rows()` 统一显示“—”。各类报告直接使用计算结果，避免将无法分辨的变化写成零。
 
 > 「口径 ≠ 精度」：外显值 / 回传真值（`metric_kind`）与 `precision` 是正交两维，报告里分两列写。
 
@@ -650,7 +652,7 @@ slices: [channel, rating_band, version, time_window, playtime_band, lang]
 | `opportunity_weights` | `impact 0.35 / severity 0.30 / actionability 0.20 / business_value 0.15`（合计 1.0，业务可改） |
 | `verification` | grounding check、禁两位小数、禁填 0 冒充、sha256 前后比对 |
 
-> 没装 PyYAML 时，`--project` 会被忽略并提示，自动用内置默认配置——**离线闭环不依赖任何第三方库**。
+> 没装 PyYAML 时，`--project` 会被忽略并提示，自动用内置默认配置——**离线试跑不依赖任何第三方库**。
 
 ### `examples/fixtures/` —— 练习数据
 
@@ -667,7 +669,7 @@ slices: [channel, rating_band, version, time_window, playtime_band, lang]
 
 ### 零依赖就能跑（重要）
 
-**离线闭环不依赖 `PyYAML` / `pandas` / `scikit-learn` / `openpyxl` 中的任何一个**。装了它们会自动增强（聚类更好、能出 Excel、能读 yaml），没装也照常跑通 6 条验收。这是为了在干净环境里也能立刻验证「装好了没有」。
+**离线试跑不依赖 `PyYAML` / `pandas` / `scikit-learn` / `openpyxl` 中的任何一个**。装了它们会自动增强（聚类更好、能出 Excel、能读 yaml），没装也照常跑通 6 条验收。这是为了在干净环境里也能立刻验证「装好了没有」。
 
 ### 完整依赖（`requirements.txt`）
 
@@ -690,15 +692,15 @@ python -m pip install -r requirements.txt
 
 **明确不装**（别手滑加上）：重型深度学习框架、需要本地编译的聚类组件、强制数据库或容器的研究工具、渠道专用非官方抓取器，以及商业 SaaS 类研究工具。
 
-### Python 版本与已知环境坑
+### Python 版本与常见环境问题
 
-- 代码按 **Python 3.11+** 写；离线闭环在干净的 Python 环境里**零第三方依赖**也能跑通，不确定版本先跑 `python --version` 看一眼
+- 代码按 **Python 3.11+** 写；离线试跑在干净的 Python 环境里**零第三方依赖**也能跑通，不确定版本先跑 `python --version` 看一眼
 - 用 `python`（部分系统是 `python3`）直接调用即可；要用虚拟环境就先激活再跑，全程不需要任何外部 API key
 - CSV 必须 `utf-8-sig`，否则 Excel 打开中文乱码
 - `os.replace` 遇到 Excel 占用文件会明确报错，不静默覆盖（关掉 Excel 再跑）
 - 工作区**不是 git 仓库**，靠 sha256 指纹 + 快照 + 审计日志留痕；清理时只移动归档、不删除
 
-完整坑位与残余风险见 `references/env-and-risks.md`。
+环境限制和排查方法见 `references/env-and-risks.md`。
 
 ---
 
@@ -735,7 +737,7 @@ python -m pip install -r requirements.txt
 ### FAQ
 
 **Q：为什么不直接自动采 {{CHANNEL_B}} / {{CHANNEL_C}} / 应用商店的评论？**
-A：没有官方公开接口，第三方抓取器要么低星归档、要么要求填 cookie（踩红线）、要么违反平台条款。**放宽红线变不出接口**。这些渠道留的是 `manual_import` 人工投放入口，前提是数据公开匿名可见且带填写人。
+A：对缺少合规采集接口的渠道，通过 `manual_import` 导入匿名公开资料，并记录填写人。
 
 **Q：报告里的百分比能当成「多少玩家这么想」吗？**
 A：**不能**。顶部固定声明写得很清楚：评论是自选样本，占比只代表评论语料内部结构。愿意写评论的人本身就有偏向。
@@ -750,7 +752,7 @@ A：「—」= 变化小于最小可分辨单位，硬写 0 就等于声称「�
 A：离线模式（默认）下任何联网动作都会抛错，这是护栏不是 bug。真要联网采，用 `--live` 并先确认渠道合规档位。
 
 **Q：没装 sklearn / PyYAML 能跑吗？**
-A：能，离线闭环零第三方依赖。聚类走标准库兜底，配置走内置默认值，只是不出 Excel。
+A：能，离线试跑零第三方依赖。聚类走标准库兜底，配置走内置默认值，只是不出 Excel。
 
 **Q：换台电脑怎么带过去？**
 A：把本压缩包解压到目标机器的 `{{SKILL_ROOT}}/` 即可，README 与 `LICENSE` 已随包附带，解压后就能看到。
